@@ -10,13 +10,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()  # Load environment variables from .env file
 
-Frontend_url = os.getenv("FRONTEND_URL", "http://localhost:3000")  # Default to localhost if not set
+Frontend_url = os.getenv("FRONTEND_URL", "http://localhost:5173/")  # Default to localhost if not set
+Base_url = os.getenv("BASE_URL", "http://localhost:8000")  # Default to localhost if not set
 
 app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[Frontend_url],  # we'll confirm this port once React is running
+    allow_origins=["*"],  # we'll confirm this port once React is running
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -42,7 +43,7 @@ def shorten_url(long_url: str, db: Session = Depends(get_db)):
 
     return {
         "short_code": short_code,
-        "short_url": f"{Frontend_url}/{short_code}",
+        "short_url": f"{Base_url}/{short_code}",
     }
 
 
