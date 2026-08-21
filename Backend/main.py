@@ -7,6 +7,10 @@ from database import SessionLocal, URL
 from dotenv import load_dotenv
 import os
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+class URLRequest(BaseModel):
+    long_url: str
 
 load_dotenv()  # Load environment variables from .env file
 
@@ -33,10 +37,10 @@ def get_db():
 
 
 @app.post("/shorten")
-def shorten_url(long_url: str, db: Session = Depends(get_db)):
+def shorten_url(request: URLRequest, db: Session = Depends(get_db)):
     short_code = shortuuid.ShortUUID().random(length=6)
 
-    new_url = URL(short_code=short_code, long_url=long_url)
+    new_url = URL(short_code=short_code, long_url=request.long_url)
     db.add(new_url)
     db.commit()
     db.refresh(new_url)
