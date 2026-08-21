@@ -4,9 +4,23 @@ import shortuuid
 from fastapi.responses import RedirectResponse
 from fastapi import HTTPException
 from database import SessionLocal, URL
+from dotenv import load_dotenv
+import os
+from fastapi.middleware.cors import CORSMiddleware
+
+load_dotenv()  # Load environment variables from .env file
+
+Frontend_url = os.getenv("FRONTEND_URL", "http://localhost:3000")  # Default to localhost if not set
 
 app = FastAPI()
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[Frontend_url],  # we'll confirm this port once React is running
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Dependency: gives each request its own DB session, and closes it afterward
 def get_db():
@@ -28,7 +42,7 @@ def shorten_url(long_url: str, db: Session = Depends(get_db)):
 
     return {
         "short_code": short_code,
-        "short_url": f"http://127.0.0.1:8000/{short_code}",
+        "short_url": f"{Frontend_url}/{short_code}",
     }
 
 
